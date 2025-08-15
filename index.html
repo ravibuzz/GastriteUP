@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo: Gastrite e Úlcera Péptica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .theme-button.active {
+            background-color: #1d4ed8;
+            color: white;
+            font-weight: 600;
+        }
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-800">Quiz Interativo de Patologia</h1>
+            <p class="text-lg text-slate-600 mt-2">Gastrite e Úlcera Péptica</p>
+        </header>
+
+        <!-- Painel de Controle -->
+        <div class="bg-white p-4 rounded-xl shadow-md mb-6 sticky top-0 z-10">
+            <div class="flex flex-col sm:flex-row justify-between items-center">
+                <div class="mb-4 sm:mb-0">
+                    <span class="font-semibold text-lg">Pontuação: </span>
+                    <span id="score" class="font-bold text-xl text-blue-700">0 / 25</span>
+                </div>
+                <button id="restart-button" class="bg-red-600 text-white font-semibold py-2 px-5 rounded-lg hover:bg-red-700 transition-colors duration-300">
+                    Reiniciar Quiz
+                </button>
+            </div>
+        </div>
+        
+        <!-- Navegação por Temas -->
+        <nav class="mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-center sm:text-left">Selecione um Tema:</h2>
+            <div id="theme-navigation" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                <!-- Botões dos temas serão inseridos aqui pelo JS -->
+            </div>
+        </nav>
+
+        <!-- Container das Questões -->
+        <main id="quiz-container">
+            <div class="text-center p-8 bg-white rounded-xl shadow-md">
+                <h3 class="text-2xl font-semibold text-slate-700">Bem-vindo!</h3>
+                <p class="mt-2 text-slate-500">Selecione um tema acima para começar a responder às questões.</p>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // Tema 1
+            {
+                theme: "Fisiologia e Proteção Gástrica",
+                question: "Um paciente de 65 anos, em tratamento crônico para artrite reumatoide com um anti-inflamatório não esteroidal (AINE), desenvolve um quadro de dor epigástrica e hemorragia digestiva alta. A endoscopia revela múltiplas erosões na mucosa gástrica. Qual dos seguintes mecanismos fisiopatológicos é o principal responsável pela lesão gástrica neste paciente?",
+                options: [
+                    "Estímulo direto das células G no antro, levando a uma hipergastrinemia e consequente hipercloridria.",
+                    "Inibição da enzima cicloxigenase, resultando na diminuição da síntese de prostaglandinas e na redução do fluxo sanguíneo mucoso e da produção de muco.",
+                    "Ação direta do fármaco na dissolução da camada de muco protetor, semelhante ao efeito do álcool em altas concentrações.",
+                    "Indução de uma resposta autoimune contra as células parietais, resultando em acloridria e atrofia da mucosa do corpo e fundo gástrico."
+                ],
+                correctAnswer: "Inibição da enzima cicloxigenase, resultando na diminuição da síntese de prostaglandinas e na redução do fluxo sanguíneo mucoso e da produção de muco.",
+                justifications: {
+                    "Estímulo direto das células G no antro, levando a uma hipergastrinemia e consequente hipercloridria.": "Incorreto. Este mecanismo não é a principal via de lesão dos AINEs. A hipercloridria pode agravar a lesão, mas a causa primária é a falha na proteção da mucosa.",
+                    "Inibição da enzima cicloxigenase, resultando na diminuição da síntese de prostaglandinas e na redução do fluxo sanguíneo mucoso e da produção de muco.": "Correto. Este é o mecanismo de ação central dos AINEs que leva à lesão gástrica. As prostaglandinas são cruciais para manter a integridade da barreira mucosa, e sua inibição a deixa vulnerável ao ácido gástrico.",
+                    "Ação direta do fármaco na dissolução da camada de muco protetor, semelhante ao efeito do álcool em altas concentrações.": "Incorreto. Embora alguns agentes possam ter um efeito tópico direto, o principal mecanismo de lesão dos AINEs é sistêmico, através da inibição da síntese de prostaglandinas.",
+                    "Indução de uma resposta autoimune contra as células parietais, resultando em acloridria e atrofia da mucosa do corpo e fundo gástrico.": "Incorreto. Este mecanismo descreve a gastrite crônica autoimune, uma condição distinta e não relacionada ao uso de AINEs."
+                }
+            },
+            {
+                theme: "Fisiologia e Proteção Gástrica",
+                question: "Durante a análise histológica de uma biópsia gástrica de um paciente saudável, observa-se uma mucosa íntegra e funcional. Qual dos seguintes elementos é o principal responsável por neutralizar o ácido clorídrico que eventualmente se difunde através da camada de muco, protegendo as células epiteliais?",
+                options: [
+                    "A secreção de pepsinogênio pelas células principais, que atua como um tampão químico na superfície epitelial.",
+                    "O rico suprimento vascular da lâmina própria, que fornece bicarbonato para a neutralização ácida.",
+                    "A secreção de lisozimas pelas células foveolares, que degradam o ácido antes que ele atinja o epitélio.",
+                    "A rápida regeneração das células G, que modulam a produção de ácido de acordo com o pH luminal."
+                ],
+                correctAnswer: "O rico suprimento vascular da lâmina própria, que fornece bicarbonato para a neutralização ácida.",
+                justifications: {
+                    "A secreção de pepsinogênio pelas células principais, que atua como um tampão químico na superfície epitelial.": "Incorreto. O pepsinogênio é uma proenzima digestiva e não tem função de tampão para neutralizar o ácido.",
+                    "O rico suprimento vascular da lâmina própria, que fornece bicarbonato para a neutralização ácida.": "Correto. O fluxo sanguíneo abundante na lâmina própria é essencial para fornecer bicarbonato (HCO₃⁻), que é transportado para as células epiteliais e secretado no muco, criando um gradiente de pH que neutraliza o ácido antes que ele danifique as células.",
+                    "A secreção de lisozimas pelas células foveolares, que degradam o ácido antes que ele atinja o epitélio.": "Incorreto. Lisozimas são enzimas com atividade antibacteriana, não tendo função na neutralização do ácido clorídrico.",
+                    "A rápida regeneração das células G, que modulam a produção de ácido de acordo com o pH luminal.": "Incorreto. As células G produzem gastrina, que *estimula* a produção de ácido. Elas não são a barreira de neutralização."
+                }
+            },
+            {
+                theme: "Fisiologia e Proteção Gástrica",
+                question: "Um paciente tabagista de longa data apresenta sintomas dispépticos. O tabagismo é um conhecido fator de agressão à mucosa gástrica. Seu mecanismo de lesão se opõe diretamente ao efeito protetor de qual dos seguintes componentes?",
+                options: ["Lisozimas", "Gastrina", "Prostaglandinas", "Fator intrínseco"],
+                correctAnswer: "Prostaglandinas",
+                justifications: {
+                    "Lisozimas": "Incorreto. As lisozimas têm função de defesa contra microrganismos e seu mecanismo não é diretamente oposto ao do tabagismo.",
+                    "Gastrina": "Incorreto. A gastrina estimula a secreção ácida e não tem um efeito protetor cujo mecanismo seja oposto ao do tabagismo.",
+                    "Prostaglandinas": "Correto. O tabagismo promove vasoconstrição, reduzindo o fluxo sanguíneo para a mucosa gástrica. As prostaglandinas, por outro lado, são potentes vasodilatadores e aumentam o fluxo sanguíneo. Portanto, o efeito do tabagismo é diretamente antagônico ao efeito protetor das prostaglandinas.",
+                    "Fator intrínseco": "Incorreto. O fator intrínseco é essencial para a absorção de vitamina B12 e não está relacionado ao mecanismo de lesão pelo tabagismo."
+                }
+            },
+            {
+                theme: "Fisiologia e Proteção Gástrica",
+                question: "A anemia perniciosa é uma complicação potencial de uma gastrite específica. Esta condição resulta da destruição de qual tipo celular gástrico e da consequente deficiência de qual substância?",
+                options: [
+                    "Células G / Gastrina",
+                    "Células foveolares / Muco",
+                    "Células principais / Pepsinogênio",
+                    "Células parietais / Fator intrínseco"
+                ],
+                correctAnswer: "Células parietais / Fator intrínseco",
+                justifications: {
+                    "Células G / Gastrina": "Incorreto. A destruição das células G levaria a uma diminuição da gastrina e da secreção ácida, mas não diretamente à anemia perniciosa.",
+                    "Células foveolares / Muco": "Incorreto. A destruição das células foveolares comprometeria a barreira de muco, mas não causa anemia perniciosa.",
+                    "Células principais / Pepsinogênio": "Incorreto. A destruição das células principais afetaria a digestão de proteínas, mas não a absorção de B12.",
+                    "Células parietais / Fator intrínseco": "Correto. A gastrite crônica autoimune ataca as células parietais. Essas células produzem o fator intrínseco, que é indispensável para a absorção de vitamina B12 no íleo terminal. A deficiência de B12 leva a uma eritropoese ineficaz, resultando na anemia megaloblástica conhecida como anemia perniciosa."
+                }
+            },
+            {
+                theme: "Fisiologia e Proteção Gástrica",
+                question: "Considerando os fatores de proteção e agressão da mucosa gástrica, qual das seguintes situações descreve um desequilíbrio que leva primariamente à lesão por hiperacidez gástrica?",
+                options: [
+                    "Paciente em uso crônico de AINEs, que inibe a produção de muco e bicarbonato.",
+                    "Paciente com refluxo duodenal-gástrico crônico, expondo a mucosa a enzimas pancreáticas ativadas.",
+                    "Indivíduo que, após consumo de certos alimentos, apresenta uma resposta de produção ácida desproporcional à proteção de muco.",
+                    "Paciente submetido a quimioterapia, que interfere na alta capacidade de multiplicação das células epiteliais."
+                ],
+                correctAnswer: "Indivíduo que, após consumo de certos alimentos, apresenta uma resposta de produção ácida desproporcional à proteção de muco.",
+                justifications: {
+                    "Paciente em uso crônico de AINEs, que inibe a produção de muco e bicarbonato.": "Incorreto. Neste caso, a lesão ocorre primariamente pela *falha nos mecanismos de defesa*, e não por um aumento na agressão (hiperacidez).",
+                    "Paciente com refluxo duodenal-gástrico crônico, expondo a mucosa a enzimas pancreáticas ativadas.": "Incorreto. Aqui, a agressão é causada por agentes externos (sais biliares, enzimas pancreáticas), não pela hiperacidez do próprio estômago.",
+                    "Indivíduo que, após consumo de certos alimentos, apresenta uma resposta de produção ácida desproporcional à proteção de muco.": "Correto. Esta opção descreve perfeitamente a pirose, onde o fator agressor principal é o aumento excessivo de ácido clorídrico que sobrepuja a capacidade de proteção da barreira mucosa.",
+                    "Paciente submetido a quimioterapia, que interfere na alta capacidade de multiplicação das células epiteliais.": "Incorreto. Semelhante ao uso de AINEs, a quimioterapia causa lesão ao comprometer a *capacidade de regeneração e defesa* da mucosa, não por aumentar a acidez."
+                }
+            },
+            
+            // Tema 2
+            {
+                theme: "Gastrite Aguda e Crônica",
+                question: "Um paciente apresenta queixa de queimação epigástrica há 3 semanas. A endoscopia digestiva alta revela uma mucosa hiperemiada e edemaciada. Uma biópsia é realizada. O achado histopatológico que confirma o diagnóstico de gastrite aguda, em detrimento de uma gastropatia, é:",
+                options: [
+                    "A presença de congestão vascular ativa e edema na lâmina própria.",
+                    "O aumento da produção de muco pelas células foveolares como resposta à agressão.",
+                    "A presença de um infiltrado inflamatório com predomínio de neutrófilos na lâmina própria.",
+                    "A visualização de um epitélio simples colunar mucossecretor com pregas gástricas distendidas."
+                ],
+                correctAnswer: "A presença de um infiltrado inflamatório com predomínio de neutrófilos na lâmina própria.",
+                justifications: {
+                    "A presença de congestão vascular ativa e edema na lâmina própria.": "Incorreto. Embora presentes na gastrite, esses achados são inespecíficos e também podem ser encontrados na gastropatia, que é uma lesão epitelial sem componente inflamatório significativo.",
+                    "O aumento da produção de muco pelas células foveolares como resposta à agressão.": "Incorreto. Esta é uma resposta reativa do epitélio e não define o processo inflamatório.",
+                    "A presença de um infiltrado inflamatório com predomínio de neutrófilos na lâmina própria.": "Correto. A definição histológica de gastrite requer a presença de células inflamatórias. Na gastrite aguda, o infiltrado característico é composto predominantemente por neutrófilos.",
+                    "A visualização de um epitélio simples colunar mucossecretor com pregas gástricas distendidas.": "Incorreto. Esta é a descrição da histologia normal do estômago. A distensão das pregas pode ser causada pelo edema, mas não é o critério diagnóstico para gastrite."
+                }
+            },
+            {
+                theme: "Gastrite Aguda e Crônica",
+                question: "A \"inflamação ativa\" é um termo histopatológico importante no contexto das gastrites. Qual das seguintes descrições define com maior precisão este achado?",
+                options: [
+                    "Um intenso infiltrado de linfócitos e plasmócitos na lâmina própria, característico de infecção crônica.",
+                    "A presença de folículos linfoides com centros germinativos na submucosa.",
+                    "A migração e presença de neutrófilos entre as células epiteliais foveolares.",
+                    "O processo de fibrose e cicatrização na base de uma úlcera, com deposição de tecido conjuntivo."
+                ],
+                correctAnswer: "A migração e presença de neutrófilos entre as células epiteliais foveolares.",
+                justifications: {
+                    "Um intenso infiltrado de linfócitos e plasmócitos na lâmina própria, característico de infecção crônica.": "Incorreto. Este achado define a gastrite crônica, mas não a 'inflamação ativa'.",
+                    "A presença de folículos linfoides com centros germinativos na submucosa.": "Incorreto. Este é um achado comum na gastrite crônica por H. pylori, mas não é a definição de inflamação ativa.",
+                    "A migração e presença de neutrófilos entre as células epiteliais foveolares.": "Correto. A inflamação ativa é definida especificamente pela presença de neutrófilos no epitélio gástrico (intraepitelial). Isso indica uma agressão aguda e pode ocorrer tanto na gastrite aguda quanto em episódios de reagudização da gastrite crônica.",
+                    "O processo de fibrose e cicatrização na base de uma úlcera, com deposição de tecido conjuntivo.": "Incorreto. Isso descreve o processo de reparo de uma lesão profunda, não a inflamação ativa."
+                }
+            },
+            {
+                theme: "Gastrite Aguda e Crônica",
+                question: "Um paciente com diagnóstico prévio de gastrite crônica por H. pylori apresenta uma piora súbita dos sintomas. Uma nova biópsia é realizada e o laudo descreve \"gastrite crônica com inflamação ativa\". Este achado indica:",
+                options: [
+                    "A transformação da gastrite crônica em uma neoplasia gástrica inicial.",
+                    "Um processo de reagudização da inflamação crônica, com a presença de neutrófilos no infiltrado.",
+                    "O desenvolvimento de uma gastrite autoimune sobreposta à infecção por H. pylori.",
+                    "A evolução para atrofia da mucosa e metaplasia intestinal."
+                ],
+                correctAnswer: "Um processo de reagudização da inflamação crônica, com a presença de neutrófilos no infiltrado.",
+                justifications: {
+                    "A transformação da gastrite crônica em uma neoplasia gástrica inicial.": "Incorreto. A neoplasia seria diagnosticada pela presença de displasia ou células malignas, não pela inflamação ativa.",
+                    "Um processo de reagudização da inflamação crônica, com a presença de neutrófilos no infiltrado.": "Correto. O termo 'gastrite crônica' refere-se ao infiltrado de linfócitos e plasmócitos. A 'inflamação ativa' refere-se à presença de neutrófilos. Juntos, indicam um processo crônico que está passando por um episódio de agudização.",
+                    "O desenvolvimento de uma gastrite autoimune sobreposta à infecção por H. pylori.": "Incorreto. Embora possível, este achado histológico não é específico para diagnosticar gastrite autoimune.",
+                    "A evolução para atrofia da mucosa e metaplasia intestinal.": "Incorreto. Atrofia e metaplasia são complicações a longo prazo da cronicidade, mas não são sinônimos de inflamação ativa."
+                }
+            },
+            {
+                theme: "Gastrite Aguda e Crônica",
+                question: "Um paciente relata dor epigástrica e náuseas. A endoscopia revela lesões superficiais que expõem a lâmina própria vascularizada, com algumas áreas enegrecidas. Qual é a denominação correta para essa lesão e qual o principal tipo de célula inflamatória esperado na histologia?",
+                options: [
+                    "Úlcera péptica; Macrófagos.",
+                    "Gastropatia; Ausência de células inflamatórias.",
+                    "Gastrite erosiva hemorrágica aguda; Neutrófilos.",
+                    "Metaplasia intestinal; Linfócitos."
+                ],
+                correctAnswer: "Gastrite erosiva hemorrágica aguda; Neutrófilos.",
+                justifications: {
+                    "Úlcera péptica; Macrófagos.": "Incorreto. Uma úlcera é uma lesão mais profunda que a erosão (ultrapassa a muscular da mucosa). O infiltrado em úlceras crônicas é misto, mas em lesões agudas, predominam neutrófilos.",
+                    "Gastropatia; Ausência de células inflamatórias.": "Incorreto. A presença de erosões e hemorragia indica um processo inflamatório agudo, não uma gastropatia (que não teria inflamação).",
+                    "Gastrite erosiva hemorrágica aguda; Neutrófilos.": "Correto. A descrição corresponde a uma erosão (lesão superficial) com hemorragia (áreas enegrecidas). Sendo um processo agudo, o infiltrado inflamatório predominante é de neutrófilos.",
+                    "Metaplasia intestinal; Linfócitos.": "Incorreto. Metaplasia é uma alteração celular crônica e não se apresenta como lesões erosivas agudas."
+                }
+            },
+            {
+                theme: "Gastrite Aguda e Crônica",
+                question: "Um paciente de 25 anos, sem sinais de alarme, procura atendimento com queimação epigástrica há 10 dias. Segundo as considerações do material fornecido, qual seria a conduta mais prudente inicialmente?",
+                options: [
+                    "Solicitar imediatamente uma endoscopia com biópsia para descartar H. pylori.",
+                    "Iniciar tratamento sintomático, pois em pacientes com sintomas recentes e curtos, a endoscopia não é a primeira escolha.",
+                    "Realizar uma análise de coloração enzimática, que é o padrão-ouro para o diagnóstico de qualquer gastrite.",
+                    "Solicitar uma biópsia do antro e do corpo gástrico para investigar gastrite autoimune."
+                ],
+                correctAnswer: "Iniciar tratamento sintomático, pois em pacientes com sintomas recentes e curtos, a endoscopia não é a primeira escolha.",
+                justifications: {
+                    "Solicitar imediatamente uma endoscopia com biópsia para descartar H. pylori.": "Incorreto. O texto afirma que não é prudente solicitar endoscopia em pacientes com sintomas recentes e curtos, a menos que haja sinais de alarme.",
+                    "Iniciar tratamento sintomático, pois em pacientes com sintomas recentes e curtos, a endoscopia não é a primeira escolha.": "Correto. Para um paciente jovem, com sintomas dispépticos recentes e sem sinais de alarme (como perda de peso, anemia, hemorragia), a abordagem inicial recomendada é o tratamento empírico/sintomático.",
+                    "Realizar uma análise de coloração enzimática, que é o padrão-ouro para o diagnóstico de qualquer gastrite.": "Incorreto. A coloração enzimática é um método para detectar H. pylori, não sendo o padrão-ouro para 'qualquer' gastrite (ex: autoimune). Além disso, pressupõe a realização de uma endoscopia, que não é a primeira linha neste caso.",
+                    "Solicitar uma biópsia do antro e do corpo gástrico para investigar gastrite autoimune.": "Incorreto. Não há suspeita clínica para gastrite autoimune neste paciente, e a investigação invasiva não é a conduta inicial."
+                }
+            },
+            
+            // Tema 3
+            {
+                theme: "Helicobacter pylori",
+                question: "O H. pylori possui diversos fatores de virulência que lhe permitem colonizar e persistir no ambiente hostil do estômago. Qual fator de virulência é crucial para neutralizar o pH ácido do estômago, produzindo amônia e permitindo a sobrevivência inicial da bactéria?",
+                options: ["Adesinas", "Flagelos", "Urease", "Citotoxina associada ao gene A (CagA)"],
+                correctAnswer: "Urease",
+                justifications: {
+                    "Adesinas": "Incorreto. As adesinas são importantes para a bactéria se fixar às células epiteliais, mas não para neutralizar o ácido.",
+                    "Flagelos": "Incorreto. Os flagelos conferem mobilidade à bactéria, permitindo que ela se mova através do muco para locais mais protegidos, mas não neutralizam o ácido.",
+                    "Urease": "Correto. A enzima urease é fundamental para a sobrevivência do H. pylori. Ela catalisa a hidrólise da ureia em amônia e CO₂. A amônia, sendo alcalina, eleva o pH no microambiente ao redor da bactéria, criando um 'escudo' protetor contra o ácido gástrico.",
+                    "Citotoxina associada ao gene A (CagA)": "Incorreto. A CagA é uma importante citotoxina associada à patogenicidade e ao risco de câncer, mas sua função não é neutralizar o pH."
+                }
+            },
+            {
+                theme: "Helicobacter pylori",
+                question: "A infecção por certas cepas de H. pylori está associada a um risco aumentado de adenocarcinoma gástrico. A capacidade de causar mutações no DNA das células epiteliais gástricas está mais diretamente ligada a qual fator de virulência?",
+                options: [
+                    "Proteases e lipases que dissolvem o muco.",
+                    "Citotoxina associada ao gene A (CagA).",
+                    "Urease, pela produção de amônia.",
+                    "Flagelos, que permitem a mobilidade bacteriana."
+                ],
+                correctAnswer: "Citotoxina associada ao gene A (CagA).",
+                justifications: {
+                    "Proteases e lipases que dissolvem o muco.": "Incorreto. Essas enzimas ajudam na mobilidade e na degradação da barreira de muco, mas não são diretamente oncogênicas.",
+                    "Citotoxina associada ao gene A (CagA).": "Correto. A proteína CagA é injetada nas células epiteliais gástricas, onde interfere em vias de sinalização celular, promove a inflamação e tem a capacidade de induzir instabilidade genética e mutações no DNA, sendo um fator predisponente chave para o adenocarcinoma gástrico.",
+                    "Urease, pela produção de amônia.": "Incorreto. A urease é essencial para a sobrevivência da bactéria, mas não é o principal fator com capacidade mutagênica direta.",
+                    "Flagelos, que permitem a mobilidade bacteriana.": "Incorreto. A mobilidade é um fator de colonização, não de carcinogênese."
+                }
+            },
+            {
+                theme: "Helicobacter pylori",
+                question: "Um paciente é diagnosticado com gastrite crônica por H. pylori. A biópsia do antro gástrico revela um intenso infiltrado mononuclear e um aumento significativo em tamanho e número dos folículos linfoides na submucosa. Este achado histológico está associado ao risco de desenvolvimento de qual complicação a longo prazo?",
+                options: ["Anemia perniciosa", "Úlcera duodenal por hiperacidez", "Adenocarcinoma gástrico do tipo intestinal", "MALToma (linfoma MALT)"],
+                correctAnswer: "MALToma (linfoma MALT)",
+                justifications: {
+                    "Anemia perniciosa": "Incorreto. A anemia perniciosa está associada à gastrite autoimune, que afeta o corpo gástrico e as células parietais.",
+                    "Úlcera duodenal por hiperacidez": "Incorreto. Embora o H. pylori possa levar à úlcera duodenal, o achado específico de folículos linfoides proeminentes não é o principal preditor desta complicação.",
+                    "Adenocarcinoma gástrico do tipo intestinal": "Incorreto. O adenocarcinoma está mais ligado à sequência de atrofia-metaplasia-displasia. Embora a inflamação crônica seja o gatilho, a hiperplasia linfoide não é o marcador direto.",
+                    "MALToma (linfoma MALT)": "Correto. A estimulação antigênica crônica pelo H. pylori induz uma resposta imune na mucosa, levando à formação de tecido linfoide associado à mucosa (MALT). A proliferação contínua desses linfócitos pode levar a uma transformação neoplásica, resultando em um linfoma MALT."
+                }
+            },
+            {
+                theme: "Helicobacter pylori",
+                question: "O H. pylori vive primariamente no muco do antro, uma região que não produz ácido diretamente. No entanto, a sua presença pode levar a uma hiperacidez gástrica global. Qual o mecanismo que explica esse fenômeno?",
+                options: [
+                    "A bactéria destrói as células D produtoras de somatostatina, liberando a inibição da secreção ácida.",
+                    "A produção de amônia pela urease aumenta o pH local do muco, o que estimula as células G a secretarem mais gastrina, que por sua vez estimula a produção de ácido pelas células parietais.",
+                    "As citotoxinas bacterianas agem diretamente nas células parietais do corpo e fundo, forçando uma maior produção de HCl.",
+                    "A inflamação crônica induzida pela bactéria leva a uma hiperplasia das células parietais em todo o estômago."
+                ],
+                correctAnswer: "A produção de amônia pela urease aumenta o pH local do muco, o que estimula as células G a secretarem mais gastrina, que por sua vez estimula a produção de ácido pelas células parietais.",
+                justifications: {
+                    "A bactéria destrói as células D produtoras de somatostatina, liberando a inibição da secreção ácida.": "Incorreto. Embora a destruição das células D seja um mecanismo que ocorre, a explicação mais direta e mencionada no texto é a estimulação das células G pelo aumento do pH local.",
+                    "A produção de amônia pela urease aumenta o pH local do muco, o que estimula as células G a secretarem mais gastrina, que por sua vez estimula a produção de ácido pelas células parietais.": "Correto. Este é o mecanismo fisiopatológico chave. O H. pylori alcaliniza seu microambiente no antro. As células G do antro, sensíveis ao pH, interpretam essa alcalinidade como uma baixa acidez gástrica geral e respondem secretando gastrina. A gastrina viaja pela corrente sanguínea e estimula as células parietais (no corpo/fundo) a produzir mais ácido.",
+                    "As citotoxinas bacterianas agem diretamente nas células parietais do corpo e fundo, forçando uma maior produção de HCl.": "Incorreto. As citotoxinas causam dano celular, mas não estimulam diretamente a produção de ácido.",
+                    "A inflamação crônica induzida pela bactéria leva a uma hiperplasia das células parietais em todo o estômago.": "Incorreto. A longo prazo, a inflamação crônica tende a levar à atrofia glandular, e não à hiperplasia."
+                }
+            },
+            {
+                theme: "Helicobacter pylori",
+                question: "Muitos indivíduos são portadores de H. pylori mas permanecem assintomáticos por toda a vida. De acordo com o texto, a manifestação de gastrite crônica sintomática depende primariamente de:",
+                options: [
+                    "Fatores do hospedeiro, como polimorfismos genéticos que favorecem uma resposta pró-inflamatória.",
+                    "O local de infecção, sendo a colonização do corpo gástrico invariavelmente sintomática, enquanto a do antro é assintomática.",
+                    "A idade de aquisição da bactéria, sendo que a infecção na vida adulta é mais propensa a causar sintomas do que na infância.",
+                    "A coinfecção com outros microrganismos que potencializam a virulência do H. pylori."
+                ],
+                correctAnswer: "Fatores do hospedeiro, como polimorfismos genéticos que favorecem uma resposta pró-inflamatória.",
+                justifications: {
+                    "Fatores do hospedeiro, como polimorfismos genéticos que favorecem uma resposta pró-inflamatória.": "Correto. O texto destaca que a resposta do indivíduo à infecção é crucial. Polimorfismos genéticos que modulam a resposta imune (favorecendo citocinas pró-inflamatórias em detrimento das anti-inflamatórias) determinam se o paciente desenvolverá uma inflamação significativa e sintomas.",
+                    "O local de infecção, sendo a colonização do corpo gástrico invariavelmente sintomática, enquanto a do antro é assintomática.": "Incorreto. A infecção do antro é a mais comum e está associada a sintomas. A infecção do corpo (pangastrite) está mais associada à atrofia e ao risco de câncer.",
+                    "A idade de aquisição da bactéria, sendo que a infecção na vida adulta é mais propensa a causar sintomas do que na infância.": "Incorreto. O texto menciona que a infecção é geralmente adquirida na infância e se manifesta anos depois, não que a aquisição tardia seja mais sintomática.",
+                    "A coinfecção com outros microrganismos que potencializam a virulência do H. pylori.": "Incorreto. Embora a microbiota possa influenciar, o fator primário destacado no texto é a resposta genética do hospedeiro."
+                }
+            },
+
+            // Tema 4
+            {
+                theme: "Complicações da Gastrite Crônica",
+                question: "A sequência \"atrofia → metaplasia → displasia → neoplasia\" é um modelo clássico da carcinogênese gástrica. No contexto da gastrite crônica por H. pylori, o que caracteriza a \"metaplasia\"?",
+                options: [
+                    "A redução numérica das glândulas gástricas, resultando em um adelgaçamento da mucosa.",
+                    "A substituição do epitélio colunar mucossecretor gástrico por um epitélio com células caliciformes, semelhante ao do intestino.",
+                    "A presença de atipia celular e desorganização arquitetural do epitélio, sem invasão da lâmina própria.",
+                    "A formação de nódulos nas pregas gástricas devido a um processo inflamatório intenso."
+                ],
+                correctAnswer: "A substituição do epitélio colunar mucossecretor gástrico por um epitélio com células caliciformes, semelhante ao do intestino.",
+                justifications: {
+                    "A redução numérica das glândulas gástricas, resultando em um adelgaçamento da mucosa.": "Incorreto. Esta é a definição de atrofia.",
+                    "A substituição do epitélio colunar mucossecretor gástrico por um epitélio com células caliciformes, semelhante ao do intestino.": "Correto. Metaplasia é a substituição de um tipo de tecido adulto diferenciado por outro. No estômago, a inflamação crônica pode levar à substituição do epitélio gástrico por um epitélio do tipo intestinal, caracterizado pela presença de células caliciformes.",
+                    "A presença de atipia celular e desorganização arquitetural do epitélio, sem invasão da lâmina própria.": "Incorreto. Esta é a definição de displasia, o passo seguinte à metaplasia.",
+                    "A formação de nódulos nas pregas gástricas devido a um processo inflamatório intenso.": "Incorreto. Isso descreve a aparência macroscópica de uma gastrite nodular, um sinal de inflamação intensa, mas não a definição de metaplasia."
+                }
+            },
+            {
+                theme: "Complicações da Gastrite Crônica",
+                question: "Um paciente de 70 anos, com história de longa data de gastrite crônica por H. pylori não tratada, realiza endoscopia que evidencia uma pangastrite atrófica. Qual das seguintes opções representa o maior risco a longo prazo para este paciente?",
+                options: [
+                    "Desenvolvimento de úlcera duodenal.",
+                    "Desenvolvimento de anemia perniciosa.",
+                    "Desenvolvimento de adenocarcinoma gástrico.",
+                    "Desenvolvimento de gastrite erosiva hemorrágica."
+                ],
+                correctAnswer: "Desenvolvimento de adenocarcinoma gástrico.",
+                justifications: {
+                    "Desenvolvimento de úlcera duodenal.": "Incorreto. A úlcera duodenal está associada à gastrite de antro com hipercloridria. A pangastrite atrófica geralmente leva à hipocloridria, diminuindo o risco de úlcera duodenal.",
+                    "Desenvolvimento de anemia perniciosa.": "Incorreto. A anemia perniciosa é típica da gastrite autoimune, que afeta o corpo. Embora a pangastrite atrófica por H. pylori também possa causar atrofia no corpo e hipocloridria, o maior risco associado a ela é a neoplasia.",
+                    "Desenvolvimento de adenocarcinoma gástrico.": "Correto. A gastrite atrófica crônica é uma lesão pré-maligna bem estabelecida. Ela é um passo crucial na cascata de Correa (inflamação crônica → atrofia → metaplasia → displasia → adenocarcinoma), representando o maior risco para este paciente.",
+                    "Desenvolvimento de gastrite erosiva hemorrágica.": "Incorreto. Este é um processo agudo e não a principal complicação a longo prazo de uma gastrite atrófica."
+                }
+            },
+            {
+                theme: "Complicações da Gastrite Crônica",
+                question: "A gastrite crônica autoimune difere da gastrite por H. pylori em sua localização e alvo. Qual é a característica topográfica clássica da gastrite autoimune?",
+                options: [
+                    "Afeta predominantemente o antro, com intenso infiltrado neutrofílico.",
+                    "Causa uma pangastrite com formação de folículos linfoides.",
+                    "Preserva o antro e afeta primariamente o corpo e o fundo gástrico.",
+                    "Localiza-se principalmente na cárdia, associada ao refluxo biliar."
+                ],
+                correctAnswer: "Preserva o antro e afeta primariamente o corpo e o fundo gástrico.",
+                justifications: {
+                    "Afeta predominantemente o antro, com intenso infiltrado neutrofílico.": "Incorreto. Esta descrição é mais compatível com a gastrite aguda ou crônica por H. pylori com atividade.",
+                    "Causa uma pangastrite com formação de folículos linfoides.": "Incorreto. A pangastrite e os folículos linfoides são mais característicos da infecção por H. pylori de longa duração.",
+                    "Preserva o antro e afeta primariamente o corpo e o fundo gástrico.": "Correto. A gastrite autoimune é caracterizada por uma resposta imune direcionada contra as células parietais, que estão localizadas nas glândulas do corpo e fundo gástrico. O antro, que não possui essas células, é tipicamente poupado.",
+                    "Localiza-se principalmente na cárdia, associada ao refluxo biliar.": "Incorreto. Isso descreve uma gastrite química ou de refluxo."
+                }
+            },
+            {
+                theme: "Complicações da Gastrite Crônica",
+                question: "A evolução de uma infecção por H. pylori pode seguir diferentes caminhos. Qual dos desfechos abaixo é considerado o mais comum, ocorrendo na maioria dos pacientes infectados?",
+                options: [
+                    "Gastrite atrófica crônica de longa duração.",
+                    "Úlcera péptica duodenal ou gástrica.",
+                    "Lesão linfoproliferativa (MALToma).",
+                    "Gastrite crônica superficial persistente."
+                ],
+                correctAnswer: "Gastrite crônica superficial persistente.",
+                justifications: {
+                    "Gastrite atrófica crônica de longa duração.": "Incorreto. Apenas uma minoria dos pacientes evolui para gastrite atrófica.",
+                    "Úlcera péptica duodenal ou gástrica.": "Incorreto. A doença ulcerosa péptica ocorre em cerca de 10-15% dos indivíduos infectados, não sendo o desfecho mais comum.",
+                    "Lesão linfoproliferativa (MALToma).": "Incorreto. O MALToma é uma complicação rara da infecção por H. pylori.",
+                    "Gastrite crônica superficial persistente.": "Correto. O texto afirma que 'na maioria' dos casos, a infecção resulta em uma gastrite crônica superficial que permanece estável ao longo do tempo, sem evoluir para complicações mais graves. A maioria dos portadores permanece assintomática ou com sintomas leves."
+                }
+            },
+            {
+                theme: "Complicações da Gastrite Crônica",
+                question: "Qual é a principal razão pela qual a presença de metaplasia intestinal em uma biópsia de gastrite crônica é um achado clinicamente significativo?",
+                options: [
+                    "Indica que a infecção por H. pylori foi recentemente erradicada.",
+                    "É um sinal patognomônico de gastrite autoimune.",
+                    "É considerada uma lesão pré-cursora do adenocarcinoma gástrico.",
+                    "Confirma a presença de refluxo biliar crônico como causa da gastrite."
+                ],
+                correctAnswer: "É considerada uma lesão pré-cursora do adenocarcinoma gástrico.",
+                justifications: {
+                    "Indica que a infecção por H. pylori foi recentemente erradicada.": "Incorreto. A metaplasia é uma consequência da inflamação crônica e pode persistir mesmo após a erradicação da bactéria.",
+                    "É um sinal patognomônico de gastrite autoimune.": "Incorreto. A metaplasia pode ocorrer tanto na gastrite por H. pylori quanto na autoimune, não sendo exclusiva de nenhuma delas.",
+                    "É considerada uma lesão pré-cursora do adenocarcinoma gástrico.": "Correto. A metaplasia intestinal é um passo intermediário chave na cascata de carcinogênese gástrica. Sua presença indica um risco aumentado de progressão para displasia e adenocarcinoma, justificando o acompanhamento endoscópico em certos casos.",
+                    "Confirma a presença de refluxo biliar crônico como causa da gastrite.": "Incorreto. Embora o refluxo biliar possa causar gastrite química, a metaplasia intestinal é mais classicamente associada à inflamação crônica por H. pylori ou autoimunidade."
+                }
+            },
+
+            // Tema 5
+            {
+                theme: "Úlcera Péptica",
+                question: "De acordo com a patogenia descrita no texto, a úlcera péptica duodenal (UD) está mais frequentemente associada a um mecanismo de:",
+                options: [
+                    "Redução da resistência da mucosa duodenal devido ao uso de AINEs.",
+                    "Digestão ácido-péptica exacerbada, frequentemente impulsionada pela hipercloridria induzida por H. pylori.",
+                    "Refluxo crônico de conteúdo biliar para o bulbo duodenal.",
+                    "Isquemia da mucosa causada por tabagismo e vasoconstrição."
+                ],
+                correctAnswer: "Digestão ácido-péptica exacerbada, frequentemente impulsionada pela hipercloridria induzida por H. pylori.",
+                justifications: {
+                    "Redução da resistência da mucosa duodenal devido ao uso de AINEs.": "Incorreto. Embora os AINEs sejam uma causa importante de úlcera duodenal, o mecanismo mais frequente, conforme o texto, está ligado à infecção por H. pylori e à hiperacidez.",
+                    "Digestão ácido-péptica exacerbada, frequentemente impulsionada pela hipercloridria induzida por H. pylori.": "Correto. O texto associa claramente a UD a uma 'digestão ácido-péptica', explicando que a infecção por H. pylori no antro leva à hipergastrinemia e hipercloridria, resultando em um bolo alimentar excessivamente ácido que agride a mucosa duodenal.",
+                    "Refluxo crônico de conteúdo biliar para o bulbo duodenal.": "Incorreto. O refluxo biliar é um agressor do estômago (refluxo duodeno-gástrico), não do duodeno.",
+                    "Isquemia da mucosa causada por tabagismo e vasoconstrição.": "Incorreto. O tabagismo é um fator de risco que reduz a proteção da mucosa, mas o mecanismo primário da UD associada ao H. pylori é o aumento da agressão ácida."
+                }
+            },
+            {
+                theme: "Úlcera Péptica",
+                question: "Durante uma endoscopia, o médico encontra uma lesão ulcerada de 3 cm na pequena curvatura do estômago. Qual dos seguintes achados macroscópicos seria mais sugestivo de malignidade, justificando múltiplas biópsias?",
+                options: [
+                    "Bordas bem delimitadas e rasas, com fundo recoberto por exsudato fibrinopurulento esbranquiçado.",
+                    "Pregas gástricas que convergem radialmente para o centro da lesão.",
+                    "Bordas irregulares, elevadas e endurecidas, com destruição da arquitetura das pregas gástricas adjacentes.",
+                    "Lesão solitária com diâmetro inferior a 4 cm e localizada na região do antro."
+                ],
+                correctAnswer: "Bordas irregulares, elevadas e endurecidas, com destruição da arquitetura das pregas gástricas adjacentes.",
+                justifications: {
+                    "Bordas bem delimitadas e rasas, com fundo recoberto por exsudato fibrinopurulento esbranquiçado.": "Incorreto. Essas são características clássicas de uma úlcera péptica benigna.",
+                    "Pregas gástricas que convergem radialmente para o centro da lesão.": "Incorreto. A convergência das pregas para o centro da úlcera é um sinal de benignidade, indicando que o processo é de cicatrização e não de invasão.",
+                    "Bordas irregulares, elevadas e endurecidas, com destruição da arquitetura das pregas gástricas adjacentes.": "Correto. As úlceras malignas (adenocarcinoma ulcerado) são infiltrativas. Isso resulta em bordas irregulares, elevadas (emolduradas) e endurecidas ao toque com a pinça de biópsia. A infiltração destrói as pregas normais, que não convergem para a lesão.",
+                    "Lesão solitária com diâmetro inferior a 4 cm e localizada na região do antro.": "Incorreto. Embora o tamanho possa ser um fator, não é o critério mais confiável. Úlceras benignas podem ser grandes e úlceras malignas podem ser pequenas. A localização no antro é comum para ambos os tipos."
+                }
+            },
+            {
+                theme: "Úlcera Péptica",
+                question: "Compare as úlceras encontradas na gastrite aguda com a úlcera péptica crônica. Uma diferença fundamental é que as úlceras pépticas crônicas são tipicamente:",
+                options: [
+                    "Múltiplas, superficiais e raramente ultrapassam a muscular da mucosa.",
+                    "Solitárias, mais profundas (podendo perfurar) e frequentemente maiores.",
+                    "Sempre associadas a hemorragia visível macroscopicamente.",
+                    "Localizadas exclusivamente no duodeno, enquanto as agudas são gástricas."
+                ],
+                correctAnswer: "Solitárias, mais profundas (podendo perfurar) e frequentemente maiores.",
+                justifications: {
+                    "Múltiplas, superficiais e raramente ultrapassam a muscular da mucosa.": "Incorreto. Esta descrição corresponde às úlceras de estresse ou da gastrite aguda.",
+                    "Solitárias, mais profundas (podendo perfurar) e frequentemente maiores.": "Correto. O texto diferencia as úlceras da gastrite aguda (geralmente múltiplas, pequenas, até a submucosa) da úlcera péptica, que surge como uma lesão 'isolada/solitária', com diâmetros maiores e maior profundidade, com risco de perfuração da parede gástrica ou duodenal.",
+                    "Sempre associadas a hemorragia visível macroscopicamente.": "Incorreto. A hemorragia é uma complicação comum, mas uma úlcera péptica pode não estar sangrando ativamente no momento do diagnóstico.",
+                    "Localizadas exclusivamente no duodeno, enquanto as agudas são gástricas.": "Incorreto. Úlceras pépticas podem ser gástricas (20%) ou duodenais (80%). Úlceras agudas podem ocorrer em qualquer local do estômago."
+                }
+            },
+            {
+                theme: "Úlcera Péptica",
+                question: "A biópsia é obrigatória em lesões ulceradas gástricas para descartar malignidade. Microscopicamente, a base de uma úlcera péptica benigna é caracterizada por apresentar, da superfície para a profundidade, uma camada de:",
+                options: [
+                    "Epitélio metaplásico, tecido de granulação e fibrose.",
+                    "Células neoplásicas atípicas infiltrando a submucosa.",
+                    "Exsudato fibrinopurulento sobre uma zona de necrose e tecido de granulação.",
+                    "Infiltrado inflamatório agudo com neutrófilos e ausência de necrose."
+                ],
+                correctAnswer: "Exsudato fibrinopurulento sobre uma zona de necrose e tecido de granulação.",
+                justifications: {
+                    "Epitélio metaplásico, tecido de granulação e fibrose.": "Incorreto. Epitélio metaplásico pode ser encontrado nas bordas da úlcera, mas não na base. A sequência está incorreta.",
+                    "Células neoplásicas atípicas infiltrando a submucosa.": "Incorreto. Esta é a definição de uma úlcera maligna (adenocarcinoma).",
+                    "Exsudato fibrinopurulento sobre uma zona de necrose e tecido de granulação.": "Correto. A histologia clássica da base de uma úlcera péptica ativa mostra quatro camadas (de superficial para profundo): 1) exsudato de fibrina e neutrófilos, 2) necrose fibrinoide, 3) tecido de granulação (com neovascularização e inflamação) e 4) fibrose ou tecido cicatricial.",
+                    "Infiltrado inflamatório agudo com neutrófilos e ausência de necrose.": "Incorreto. A necrose é uma característica fundamental da ulceração devido à digestão ácida do tecido."
+                }
+            },
+            {
+                theme: "Úlcera Péptica",
+                question: "Um paciente com H. pylori desenvolve uma úlcera duodenal. O mecanismo fisiopatológico envolve a chegada de um quimo hiperácido ao duodeno. Como a infecção localizada no antro gástrico contribui para isso?",
+                options: [
+                    "A bactéria migra para o duodeno e destrói as glândulas de Brunner, que produzem muco protetor.",
+                    "A inflamação no antro causa atrofia das células G, diminuindo a gastrina e, paradoxalmente, aumentando a acidez por um mecanismo de rebote.",
+                    "A alcalinização do microambiente do antro pela urease estimula a secreção de gastrina, que aumenta a produção de HCl pelas células parietais do corpo gástrico.",
+                    "A infecção causa um relaxamento do esfíncter pilórico, permitindo um esvaziamento gástrico mais rápido e menos neutralizado."
+                ],
+                correctAnswer: "A alcalinização do microambiente do antro pela urease estimula a secreção de gastrina, que aumenta a produção de HCl pelas células parietais do corpo gástrico.",
+                justifications: {
+                    "A bactéria migra para o duodeno e destrói as glândulas de Brunner, que produzem muco protetor.": "Incorreto. O H. pylori coloniza primariamente o estômago. A lesão no duodeno é secundária ao aumento da carga ácida vinda do estômago.",
+                    "A inflamação no antro causa atrofia das células G, diminuindo a gastrina e, paradoxalmente, aumentando a acidez por um mecanismo de rebote.": "Incorreto. A gastrite de antro leva à *hiper*gastrinemia, não à atrofia das células G. A atrofia glandular é uma consequência mais tardia e de pangastrite.",
+                    "A alcalinização do microambiente do antro pela urease estimula a secreção de gastrina, que aumenta a produção de HCl pelas células parietais do corpo gástrico.": "Correto. Este é o mecanismo exato. O aumento do pH no antro 'engana' as células G, que aumentam a produção de gastrina. A gastrina estimula as células parietais do corpo a secretar mais HCl, resultando em hipercloridria e um quimo mais ácido chegando ao duodeno.",
+                    "A infecção causa um relaxamento do esfíncter pilórico, permitindo um esvaziamento gástrico mais rápido e menos neutralizado.": "Incorreto. Embora alterações na motilidade possam ocorrer, o principal mecanismo é o aumento da produção de ácido."
+                }
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreElement = document.getElementById('score');
+        const themeNavigation = document.getElementById('theme-navigation');
+        const restartButton = document.getElementById('restart-button');
+
+        let score = 0;
+        let answeredQuestions = new Set();
+        let currentTheme = null;
+
+        function getThemes() {
+            const themes = new Set(quizData.map(q => q.theme));
+            return [...themes];
+        }
+
+        function createThemeButtons() {
+            const themes = getThemes();
+            themeNavigation.innerHTML = '';
+            themes.forEach(theme => {
+                const button = document.createElement('button');
+                button.textContent = theme;
+                button.className = 'theme-button text-sm sm:text-base bg-white border border-blue-600 text-blue-600 font-medium py-2 px-3 rounded-lg hover:bg-blue-100 transition-colors duration-200';
+                button.onclick = () => renderQuestions(theme);
+                themeNavigation.appendChild(button);
+            });
+        }
+
+        function renderQuestions(theme) {
+            currentTheme = theme;
+            quizContainer.innerHTML = '';
+            const questions = quizData.filter(q => q.theme === theme);
+            
+            // Atualiza botões ativos
+            document.querySelectorAll('.theme-button').forEach(btn => {
+                if (btn.textContent === theme) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            questions.forEach((q, index) => {
+                const questionId = `${theme.replace(/\s/g, '-')}-${index}`;
+                
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-card bg-white p-6 rounded-xl shadow-md mb-6';
+                questionElement.id = `card-${questionId}`;
+
+                questionElement.innerHTML = `
+                    <h3 class="text-lg font-semibold mb-4 text-slate-900">
+                        <span class="text-blue-700 font-bold">Questão ${index + 1}:</span> ${q.question}
+                    </h3>
+                    <div class="options-container space-y-3" id="options-${questionId}">
+                        ${q.options.map(option => `
+                            <button class="option-button w-full text-left bg-slate-100 p-4 rounded-lg border-2 border-transparent hover:bg-slate-200 hover:border-blue-300 transition-all duration-200" data-question-id="${questionId}" data-option="${option}">
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="feedback-container hidden mt-5 p-4 border-t-2 border-slate-200" id="feedback-${questionId}"></div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+
+            document.querySelectorAll('.option-button').forEach(button => {
+                button.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        function handleOptionClick(event) {
+            const button = event.currentTarget; // Use currentTarget to ensure it's the button
+            const questionId = button.dataset.questionId;
+            const selectedOption = button.dataset.option;
+
+            if (answeredQuestions.has(questionId)) return;
+            answeredQuestions.add(questionId);
+
+            // --- FIX START ---
+            // This logic correctly parses the questionId even if the theme name contains hyphens after slugification.
+            const parts = questionId.split('-');
+            const index = parseInt(parts.pop(), 10); // Get the last part as the index
+            const themeSlug = parts.join('-'); // Rejoin the rest to form the theme slug
+            
+            // Find the correct question data using the parsed slug and index
+            const themeQuestions = quizData.filter(q => q.theme.replace(/\s/g, '-') === themeSlug);
+            const questionData = themeQuestions[index];
+            // --- FIX END ---
+            
+            if (!questionData) {
+                console.error("Could not find question data for ID:", questionId);
+                return; // Exit if question data is not found
+            }
+
+            const optionsContainer = document.getElementById(`options-${questionId}`);
+            const feedbackContainer = document.getElementById(`feedback-${questionId}`);
+            const allOptionButtons = optionsContainer.querySelectorAll('.option-button');
+
+            allOptionButtons.forEach(btn => {
+                btn.disabled = true;
+                const optionText = btn.dataset.option;
+                if (optionText === questionData.correctAnswer) {
+                    btn.classList.remove('bg-slate-100', 'hover:bg-slate-200');
+                    btn.classList.add('bg-green-100', 'border-green-500', 'font-semibold');
+                }
+            });
+
+            if (selectedOption === questionData.correctAnswer) {
+                score++;
+                button.classList.remove('bg-slate-100', 'hover:bg-slate-200');
+                button.classList.add('bg-green-100', 'border-green-500', 'font-semibold');
+            } else {
+                button.classList.remove('bg-slate-100', 'hover:bg-slate-200');
+                button.classList.add('bg-red-100', 'border-red-500', 'font-semibold');
+            }
+
+            scoreElement.textContent = `${score} / 25`;
+            showFeedback(questionId, questionData);
+        }
+
+        function showFeedback(questionId, questionData) {
+            const feedbackContainer = document.getElementById(`feedback-${questionId}`);
+            feedbackContainer.classList.remove('hidden');
+
+            let feedbackHTML = '<h4 class="text-md font-bold mb-3 text-slate-700">Justificativas:</h4><div class="space-y-4">';
+            
+            questionData.options.forEach(option => {
+                const isCorrect = option === questionData.correctAnswer;
+                const icon = isCorrect 
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 mr-2 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600 mr-2 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>`;
+                
+                const justification = questionData.justifications[option];
+
+                feedbackHTML += `
+                    <div class="flex items-start">
+                        ${icon}
+                        <div>
+                            <p class="font-semibold ${isCorrect ? 'text-green-800' : 'text-red-800'}">${option}</p>
+                            <p class="text-sm text-slate-600 mt-1">${justification}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            feedbackHTML += '</div>';
+            feedbackContainer.innerHTML = feedbackHTML;
+        }
+        
+        function restartQuiz() {
+            score = 0;
+            answeredQuestions.clear();
+            scoreElement.textContent = '0 / 25';
+            if (currentTheme) {
+                renderQuestions(currentTheme);
+            } else {
+                quizContainer.innerHTML = `
+                    <div class="text-center p-8 bg-white rounded-xl shadow-md">
+                        <h3 class="text-2xl font-semibold text-slate-700">Quiz Reiniciado!</h3>
+                        <p class="mt-2 text-slate-500">Selecione um tema acima para começar novamente.</p>
+                    </div>
+                `;
+                document.querySelectorAll('.theme-button').forEach(btn => btn.classList.remove('active'));
+            }
+        }
+
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Iniciar
+        createThemeButtons();
+
+    </script>
+
+</body>
+</html>
